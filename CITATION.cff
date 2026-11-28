@@ -24,7 +24,7 @@ identifiers:
   - type: doi
     value: "10.5281/zenodo.23173345"
     description: "Version 1.0.0"
-version: 1.0.2
+version: 1.0.3
 keywords:
   - general aviation
   - crosswind

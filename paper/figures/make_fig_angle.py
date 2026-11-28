@@ -25,7 +25,8 @@ import figstyle as fs  # noqa: E402
 SRC = "q2_us_results_v31_cas/xw_angle_summary.txt"
 ROWS = ["5-9", "10-14", "15-19"]
 COLS = ["0-30", "30-60", "60-90", "90-180"]
-COL_LABELS = ["0-30°", "30-60°", "60-90°", "over 90°"]
+# first column starts above 0 degrees: every cell has at least 5 kt of crosswind (reviewer request, revision 1)
+COL_LABELS = ["1-30°", "30-60°", "60-90°", "over 90°"]
 
 
 def read_grid():

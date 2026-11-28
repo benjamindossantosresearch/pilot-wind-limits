@@ -7,10 +7,11 @@ in the shared style (figstyle.py).
 
   activity.pdf     Fig. 2: traffic as a percent of normal against crosswind, with the
                    revealed limits marked and each line labeled where it ends
-  calibration.pdf  Fig. 3: (a) traffic and (b) the change from calm in the share of
+  models.pdf       Fig. 4: observed activity against the spline and log-linear Poisson models
+  calibration.pdf  Fig. 5: (a) traffic and (b) the change from light crosswind (below 5 kt) in the share of
                    approaches beyond tolerance, on one crosswind scale, with the revealed
                    limit and the typical maximum demonstrated crosswind
-  direction.pdf    Fig. 4: (a) what each wind side does to the turn to final, (b) overshoot
+  direction.pdf    Fig. 6: (a) what each wind side does to the turn to final, (b) overshoot
                    and (c) late alignment by the crosswind component relative to the base leg
 
     cd /home/dev/wind-limits && python3 paper/figures/make_fig_results.py
@@ -89,6 +90,49 @@ def fig_activity():
     fs.save(fig, os.path.join(HERE, "activity"))
 
 
+def fig_models():
+    """Observed activity against the two Poisson models (reviewer request, revision 1). Model fits from
+    paper/figures/data/models_us_*.csv, written by fit_models.py with the specification of q1a_crosswind.py."""
+    a = pd.read_csv(os.path.join(D, "activity_us.csv"))
+    b = pd.read_csv(os.path.join(D, "models_us_bins.csv"))
+    c = pd.read_csv(os.path.join(D, "models_us_curves.csv"))
+    e = limit("q1a_us/summary.txt", "piston")[0]
+    g = a[(a.group == "piston") & (a.hours >= 100)]
+    b = b[b.hours >= 100]
+    spl, lin = C["fleet"], C["private"]
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(fs.WIDTH, 3.1), sharey=True, gridspec_kw={"wspace": 0.08})
+    for x in (ax, bx):
+        x.axhline(50, color=fs.MUTED, lw=0.6, ls=(0, (4, 3)), zorder=1)
+        x.errorbar(g.bin_mid, 100 * g.activity, yerr=[100 * (g.activity - g.lo), 100 * (g.hi - g.activity)],
+                   fmt="o", color=fs.INK, ms=3.6, lw=0.8, capsize=0, zorder=5, label="Observed")
+        x.set_xlim(0, 20.5)
+        x.set_xticks(range(0, 21, 4))
+        x.set_ylim(0, 112)
+        x.set_yticks(range(0, 101, 25))
+        x.set_xlabel("Crosswind (kt), hourly mean")
+    ax.plot(b.bin_mid, 100 * b.spline_fitted, color=spl, lw=1.6, marker="s", ms=3.2, zorder=4, label="Spline model")
+    ax.plot(b.bin_mid, 100 * b.loglinear_fitted, color=lin, lw=1.6, ls=(0, (4, 2)), marker="^", ms=3.4, zorder=4,
+            label="Log-linear model (prespecified)")
+    ax.set_ylabel("Arrivals, % of normal demand")
+    fs.panel_title(ax, "a", "Fitted at the wind observed in each bin")
+    ax.legend(loc="lower left", fontsize=7.8, handlelength=2.2)
+    bx.plot(c.xw, 100 * c.spline_at_medians, color=spl, lw=1.6, zorder=4)
+    bx.plot(c.xw, 100 * c.loglinear_at_medians, color=lin, lw=1.6, ls=(0, (4, 2)), zorder=4)
+    xs = float(c.xw[c.spline_at_medians <= 0.5].iloc[0])
+    for x, col, lab, ha, dx in ((e, fs.INK, f"{e:.1f} kt", "right", -0.25), (xs, spl, f"{xs:.1f} kt", "left", 0.25)):
+        bx.plot([x, x], [0, 50], color=col, lw=0.8, ls=":", zorder=3)
+        bx.plot(x, 50, "o", color=col, ms=4.5, mec="white", mew=0.8, zorder=6)
+        bx.text(x + dx, 3, lab, color=col, fontsize=8, ha=ha, va="bottom",
+                bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none"), zorder=7)
+    xl = float(c.xw[c.loglinear_at_medians <= 0.5].iloc[0]) if (c.loglinear_at_medians <= 0.5).any() else 27.0
+    bx.annotate(f"log-linear model reaches 50%\nat {xl:.1f} kt", xy=(20.4, 100 * float(np.interp(20.4, c.xw, c.loglinear_at_medians))),
+                xytext=(20.3, 93), fontsize=8, color=lin, ha="right", va="center",
+                arrowprops=dict(arrowstyle="-|>", lw=0.7, color=lin, shrinkA=2, shrinkB=2))
+    fs.panel_title(bx, "b", "Headwind and gust spread at their medians")
+    fig.tight_layout()
+    fs.save(fig, os.path.join(HERE, "models"))
+
+
 def share_levels(s, who, score, thr):
     g = s[(s.who == who) & (s.score == score) & (s.threshold == thr)].sort_values("bin_mid")
     base = calm_base(who, score, thr)
@@ -161,12 +205,12 @@ def fig_calibration():
 
     bases = draw_lines(cx, s, change_from_calm, 1.5)
     cx.axhline(0, color=fs.MUTED, lw=0.7)
-    cx.text(20, 0.3, "same as calm wind", fontsize=7.5, color=fs.MUTED, ha="right", va="bottom")
+    cx.text(20, 0.3, "same as below 5 kt", fontsize=7.5, color=fs.MUTED, ha="right", va="bottom")
     cx.set_ylim(-2, 18)
     cx.set_yticks([0, 5, 10, 15])
-    cx.set_ylabel("Increase over calm wind\n(percentage points)")
+    cx.set_ylabel("Increase\n(percentage points)")
     cx.set_xlabel("Crosswind (kt) on the runway in use, at each approach")
-    fs.panel_title(cx, "c", "Increase over calm wind")
+    fs.panel_title(cx, "c", "Increase over approaches with crosswind below 5 kt")
     fs.save(fig, os.path.join(HERE, "calibration"))
     return bases
 
@@ -188,7 +232,7 @@ def smooth(points, n=24):
 def turn_sketch(ax, case):
     """Plan view of the turn from base to final for one wind side. The base leg comes from the
     right, so the base-leg side is the right and the far side is the left. Gray dashes are the
-    turn in calm wind, the colored line is what the wind does."""
+    turn with no wind, the colored line is what the wind does."""
     ax.set_aspect("equal")
     ax.axis("off")
     ax.add_patch(Rectangle((-0.12, 0.0), 0.24, 1.1, color=fs.INK, lw=0))
@@ -250,7 +294,9 @@ def fig_direction():
             x, y, lo, hi, base = direction_levels(d, measure, side)
             bx.plot([0, 15], [base, base], color=C[key], lw=0.8, ls=(0, (1, 2)), zorder=1)
             if key == "late":
-                bx.text(15, base + 0.8, "calm wind", fontsize=7.5, color=fs.MUTED, ha="right", va="bottom")
+                above = side == "base"
+                bx.text(15, base + (0.8 if above else -0.8), "crosswind under 2 kt", fontsize=7.5, color=fs.MUTED,
+                        ha="right", va="bottom" if above else "top")
             bx.fill_between(x, lo, hi, color=C[key], alpha=0.18, lw=0)
             bx.plot(x, y, color=C[key], lw=2.0)
             bx.text(x[-1] + 0.3, y[-1], lab, color=C[key], fontsize=8.5, va="center", ha="left")
@@ -268,6 +314,7 @@ def fig_direction():
 def main():
     fs.apply()
     fig_activity()
+    fig_models()
     bases = fig_calibration()
     fig_direction()
     print("figures written; calm baselines (%):", {k: round(v, 1) for k, v in bases.items()})

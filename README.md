@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/1406418904.svg)](https://doi.org/10.5281/zenodo.23173344)
 
-Code, the dated decision log, and aggregate results for the paper "Do Pilots Know Their Limits? Comparing Revealed Wind Limits with Measured Approach Performance Using ADS-B" by Benjamin DosSantos Jr. (manuscript, 2026).
+Code, the dated decision log, and aggregate results for the paper "Do General Aviation Pilots Know Their Crosswind Limits? Comparing Revealed Limits with Measured Approach Performance in Piston Airplanes Using ADS-B" by Benjamin DosSantos Jr. (manuscript, 2026).
 
 The study estimates the crosswind at which general aviation pilots stop flying (the revealed limit) from public ADS-B data, counts how often approaches are flown above the airplane's maximum demonstrated crosswind, and scores each approach against stabilized approach criteria at 300 ft. Methods were developed on seven New England airports (16 February 2023 to 30 September 2026) and then frozen and applied to 467 airports in the contiguous United States (1 October 2025 to 30 September 2026).
 
@@ -59,7 +59,7 @@ United States confirmatory sample:
 3. `q2_measures.py --us --rule12` measures every approach (calibrated airspeed by default, `--profile-exp` for the wind profile). `us_q2.py` gives the demonstrated crosswind comparison and the approach performance results.
 4. `us_tower_compare.py` checks detected operations against tower counts.
 5. `us_exposure.py`, `us_wind_speed.py`, and `us_xw_angle.py` run the exploratory comparisons.
-6. `paper/figures/make_fig_data.py` and the other figure scripts draw the figures.
+6. `paper/figures/make_fig_data.py` writes the figure data. `paper/figures/fit_models.py` refits the log-linear and spline Poisson models to `q1a_us/hours.csv.gz` and writes `paper/figures/data/models_us_curves.csv` and `models_us_bins.csv`. `make_fig_results.py` draws the activity, model-fit, calibration, and direction figures, `make_fig_capture.py` draws the capture test, and `make_fig_angle.py` and `make_fig_scoring.py` draw the rest.
 
 ## Requirements
 
@@ -71,6 +71,6 @@ The code is released under the MIT License (`LICENSE`). The aggregate results an
 
 ## Citation
 
-DosSantos Jr., B., "Do Pilots Know Their Limits? Comparing Revealed Wind Limits with Measured Approach Performance Using ADS-B," manuscript, 2026.
+DosSantos Jr., B., "Do General Aviation Pilots Know Their Crosswind Limits? Comparing Revealed Limits with Measured Approach Performance in Piston Airplanes Using ADS-B," manuscript, 2026.
 
 This repository: DosSantos Jr., B., "Do Pilots Know Their Limits? Code, decision log, and aggregate results," Zenodo, doi:10.5281/zenodo.23173344 (all versions). The paper cites the specific release that matches its text. Each release has its own DOI, listed on the Zenodo record.
