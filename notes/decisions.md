@@ -928,3 +928,4 @@ Benjamin had another Claude session audit the compiled paper and the public repo
 * New `paper/figures/make_fig_capture.py`: draws capture.pdf, the prespecified capture-against-wind test in both samples, from capture_weather/summary.txt and us_tower_compare_v31/summary.txt. The figure reads existing results and runs no new test.
 * `make_fig_angle.py`: the first wind-angle bin is labeled 1-30°.
 * README run order, CITATION.cff (version 1.0.3), and .zenodo.json (revised paper title, keyword "personal limits") updated for release v1.0.3, which the revised manuscript will cite.
+* Release v1.0.3 (2026-11-28, commit d2fdc99) archived by Zenodo as 10.5281/zenodo.24633643. The concept DOI 10.5281/zenodo.23173344 now resolves to it. The revised manuscript's Open data and Reproducibility statements cite this version, and CITATION.cff lists its DOI.
